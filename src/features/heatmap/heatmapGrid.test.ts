@@ -6,6 +6,7 @@ import {
   dayIndexInYear,
   filterGridToGoal,
   maxMinutesInGrid,
+  fitCellSize,
   sliceToRange,
 } from './heatmapGrid'
 
@@ -62,11 +63,11 @@ describe('sliceToRange', () => {
   const grid = buildYearGrid('2026', [])
 
   it('"year" returns the grid untouched', () => {
-    expect(sliceToRange(grid, 'year')).toBe(grid)
+    expect(sliceToRange(grid, 'year', '2026-12-29')).toBe(grid)
   })
 
-  it('"6months" keeps only the last 26 columns, renumbered from 0', () => {
-    const sliced = sliceToRange(grid, '6months')
+  it('"6months" in December keeps the last 26 columns, renumbered from 0', () => {
+    const sliced = sliceToRange(grid, '6months', '2026-12-29')
     expect(sliced.columns).toBe(26)
     expect(Math.max(...sliced.cells.map((cell) => cell.col))).toBe(25)
     // The last date in the sliced grid must match the last date in the full grid — slicing keeps the most recent weeks.
@@ -75,8 +76,33 @@ describe('sliceToRange', () => {
     expect(slicedLast).toBe(fullLast)
   })
 
-  it('"month" keeps only the last 5 columns', () => {
-    expect(sliceToRange(grid, 'month').columns).toBe(5)
+  it.each(['2026-01-05', '2026-03-03', '2026-08-31', '2026-12-29'])('"month" is exactly the month of %s', (today) => {
+    const sliced = sliceToRange(grid, 'month', today)
+    const month = today.slice(0, 7)
+    const days = (g: typeof grid) => g.cells.filter((cell) => cell.date.startsWith(month)).length
+    expect(days(sliced)).toBe(days(grid))
+    expect(sliced.columns).toBeLessThanOrEqual(6)
+    expect(sliced.monthLabels[0]?.col).toBe(0)
+  })
+
+  it.each(['2026-01-05', '2026-03-03', '2026-08-31'])('"6months" includes the whole month of %s', (today) => {
+    const sliced = sliceToRange(grid, '6months', today)
+    const inMonth = (g: typeof grid) => g.cells.filter((cell) => cell.date.startsWith(today.slice(0, 7))).length
+    expect(sliced.columns).toBe(26)
+    expect(inMonth(sliced)).toBe(inMonth(grid))
+  })
+})
+
+describe('fitCellSize', () => {
+  it('shrinks cells so a whole year fits, counting no gap after the last column', () => {
+    const size = fitCellSize(840, 53, 3, 11, 13)
+    expect(size).toBe(12)
+    expect(53 * size + 52 * 3).toBeLessThanOrEqual(840)
+    expect(fitCellSize(53 * 13 + 52 * 3, 53, 3, 11, 13)).toBe(13)
+  })
+
+  it('goes back to full-size cells when the grid has to scroll anyway', () => {
+    expect(fitCellSize(343, 53, 3, 11, 13)).toBe(13)
   })
 })
 

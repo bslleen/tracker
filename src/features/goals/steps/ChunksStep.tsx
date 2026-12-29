@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural'
 import { AnimatedNumber } from '@/components/ui'
 import { chunkCount, chunksPerHour, formatMonthLabel, nextMonth } from '@/lib/chunks'
 import { cn } from '@/lib/cn'
@@ -61,9 +62,9 @@ export function ChunksStep({
 
       <div className="flex flex-col items-center gap-1">
         <AnimatedNumber value={total} className="text-hero leading-none text-text" />
-        <span className="text-[length:var(--text-small)] text-text-2">chunks</span>
+        <span className="text-[length:var(--text-small)] text-text-2">{plural(total, 'chunk')}</span>
         <span className="mt-1 text-[length:var(--text-small)] text-text-2">
-          {perHour % 1 === 0 ? perHour : perHour.toFixed(1)} per hour · {state.hours} hours
+          {perHour % 1 === 0 ? perHour : perHour.toFixed(1)} per hour · {state.hours} {plural(state.hours, 'hour')}
         </span>
       </div>
 

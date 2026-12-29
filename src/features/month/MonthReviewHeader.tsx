@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatedNumber, Button } from '@/components/ui'
 import { monthName } from '@/lib/chunks'
@@ -52,7 +53,7 @@ export function MonthReviewHeader({ month, totalHours, onShare, isSharing }: Mon
               duration={1.1}
               className="text-hero leading-none text-text"
             />
-            <span className="text-[length:var(--text-small)] text-text-2">hours studied</span>
+            <span className="text-[length:var(--text-small)] text-text-2">{plural(totalHours, 'hour')} studied</span>
           </div>
         )}
       </div>

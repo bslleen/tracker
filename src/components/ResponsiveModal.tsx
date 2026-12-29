@@ -170,7 +170,14 @@ export function ResponsiveModal({
               {description}
             </Drawer.Description>
           )}
-          <div className={cn('overflow-y-auto', visuallyHiddenTitle ? '' : 'mt-6', mobileFullHeight && 'flex-1')}>
+          {/* The 4px of padding leaves room for focus outlines, which a scroll container would cut off. */}
+          <div
+            className={cn(
+              '-mx-1 -mb-1 overflow-y-auto p-1',
+              visuallyHiddenTitle ? '-mt-1' : 'mt-5',
+              mobileFullHeight && 'flex-1',
+            )}
+          >
             {children}
           </div>
         </Drawer.Content>

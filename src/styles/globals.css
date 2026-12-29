@@ -48,10 +48,27 @@ button {
   position: relative;
 }
 
+/* The outline follows the element's own corners, so nothing here may change
+   border-radius: "inherit" would take the parent's and square off a pill. */
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: inherit;
+  outline-offset: 2px;
+}
+
+/* On something that already has a border, the outline covers it: one line, not
+   two with a gap. Staying inside the box also means a scrolling or clipping
+   parent can't cut it off. */
+.border:focus-visible,
+.border-b:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Soft corners for focusable things with none of their own (plain links).
+   In the base layer, so any rounded-* class wins. */
+@layer base {
+  :focus-visible {
+    border-radius: var(--radius-sm);
+  }
 }
 
 ::selection {

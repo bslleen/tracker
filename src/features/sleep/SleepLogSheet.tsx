@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural'
 import { useState } from 'react'
 import { MinusIcon, PlusIcon } from '@/components/icons'
 import { ResponsiveModal } from '@/components/ResponsiveModal'
@@ -67,7 +68,7 @@ export function SleepLogSheet({ open, onOpenChange, onLog }: SleepLogSheetProps)
               <PlusIcon />
             </IconButton>
           </div>
-          <span className="text-[length:var(--text-small)] text-text-2">hours</span>
+          <span className="text-[length:var(--text-small)] text-text-2">{plural(hours, 'hour')}</span>
         </div>
 
         <div className="flex flex-col items-center gap-3">

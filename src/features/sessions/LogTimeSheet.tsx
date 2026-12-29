@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { MinusIcon, PlusIcon } from '@/components/icons'
@@ -122,7 +123,7 @@ export function LogTimeSheet({ open, onOpenChange, initialGoalId }: LogTimeSheet
               </IconButton>
             </div>
             <span className="text-[length:var(--text-small)] text-text-2">
-              minutes{selectedGoal && previewChunks > 0 && ` · = ${previewChunks} chunk${previewChunks === 1 ? '' : 's'}`}
+              {plural(minutes, 'minute')}{selectedGoal && previewChunks > 0 && ` · = ${previewChunks} chunk${previewChunks === 1 ? '' : 's'}`}
             </span>
 
             <div className="flex gap-2">

@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural'
 import { MinusIcon, PlusIcon } from '@/components/icons'
 import { AnimatedNumber, IconButton } from '@/components/ui'
 import { useLongPress } from '@/hooks/useLongPress'
@@ -44,7 +45,7 @@ export function TimeStep({ hours, playlistNote, onHoursChange, onPlaylistNoteCha
             <PlusIcon />
           </IconButton>
         </div>
-        <span className="text-[length:var(--text-small)] text-text-2">hours total</span>
+        <span className="text-[length:var(--text-small)] text-text-2">{plural(hours, 'hour')} total</span>
 
         <input
           type="range"

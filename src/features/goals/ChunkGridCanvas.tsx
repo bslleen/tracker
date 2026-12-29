@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural'
 import { useEffect, useRef, type MouseEvent } from 'react'
 import { useContainerWidth } from '@/hooks/useContainerWidth'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
@@ -119,7 +120,7 @@ export function ChunkGridCanvas({
         ref={canvasRef}
         onClick={handleClick}
         role="img"
-        aria-label={label ? `${label}: ${completed} of ${total} chunks completed` : `${completed} of ${total} chunks completed`}
+        aria-label={label ? `${label}: ${completed} of ${total} ${plural(total, 'chunk')} completed` : `${completed} of ${total} ${plural(total, 'chunk')} completed`}
         className={interactive ? 'cursor-pointer' : undefined}
       />
     </div>

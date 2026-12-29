@@ -264,8 +264,8 @@ is the more honest signal for how fast the app itself actually is.
 
 - [x] `npm run build` — passes
 - [x] `npm run lint` (ESLint + `scripts/check-z-index.mjs`) — passes
-- [x] `npm test` (Vitest, 189 tests) — passes
-- [x] `npx playwright test` (97 e2e tests — `e2e/demo-mode.spec.ts` + `e2e/a11y.spec.ts` + the rest) — passes
+- [x] `npm test` (Vitest, 208 tests) — passes
+- [x] `npx playwright test` (110 e2e tests — `e2e/demo-mode.spec.ts` + `e2e/a11y.spec.ts` + the rest) — passes
 - [x] `npm run test:smoke` (Playwright against the actual production build + `vite preview`, not dev server) — passes
 - [x] `npm run test:rules` (Firestore rules and signed-in account tests against the real emulator) — passes
 - [x] Lighthouse mobile — Accessibility 100, Best Practices 100, SEO 100, Performance 100 (observed) / 79 (simulated, local-server-latency-skewed — see above)

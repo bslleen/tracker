@@ -1,13 +1,18 @@
-import { useMemo } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useContainerWidth } from '@/hooks/useContainerWidth'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { HeatmapCell } from './HeatmapCell'
-import { computeIntensityLevel, dayIndexInYear, maxMinutesInGrid, type HeatmapGrid } from './heatmapGrid'
+import { columnsOfMonth, computeIntensityLevel, dayIndexInYear, fitCellSize, maxMinutesInGrid, type HeatmapGrid } from './heatmapGrid'
 
-const CELL_SIZE = 13
+const MAX_CELL_SIZE = 13
+/** Cells shrink down to this to fit a whole year; any narrower and the grid scrolls instead. */
+const MIN_CELL_SIZE = 11
 const CELL_GAP = 3
 /** The month names sit above the first row of cells; the weekday names start below them too. */
 const MONTH_LABELS_HEIGHT = 24
+/** The weekday label column, and the gap (gap-3) between it and the grid. */
+const WEEKDAY_LABELS_WIDTH = 28
+const WEEKDAY_LABELS_GAP = 12
 const WEEKDAY_LABEL_MIN_CONTAINER_WIDTH = 420
 const WEEKDAY_LABELS: { row: number; label: string }[] = [
   { row: 0, label: 'Mon' },
@@ -25,6 +30,8 @@ const MAX_DAY_INDEX = 392
 export interface HeatmapCalendarProps {
   grid: HeatmapGrid
   year: string
+  /** "yyyy-mm-dd" */
+  today: string
   hueShift: number
   selectedDate: string | null
   onSelectDate: (date: string) => void
@@ -37,6 +44,7 @@ export interface HeatmapCalendarProps {
 export function HeatmapCalendar({
   grid,
   year,
+  today,
   hueShift,
   selectedDate,
   onSelectDate,
@@ -62,17 +70,32 @@ export function HeatmapCalendar({
       .map(([, cells]) => cells.sort((a, b) => a.row - b.row))
   }, [grid])
 
-  const weekColumnWidth = CELL_SIZE + CELL_GAP
+  const gridWidth = containerWidth - (showWeekdayLabels ? WEEKDAY_LABELS_WIDTH + WEEKDAY_LABELS_GAP : 0)
+  const cellSize = fitCellSize(gridWidth, grid.columns, CELL_GAP, MIN_CELL_SIZE, MAX_CELL_SIZE)
+  const weekColumnWidth = cellSize + CELL_GAP
+
+  // Where the grid does have to scroll, open it with the current month at the
+  // right-hand edge and the weeks before it in view. Runs again only when the
+  // range or the width changes, so it never undoes the user's own scrolling.
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  const currentMonthCol = columnsOfMonth(grid, today.slice(0, 7))?.last ?? null
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current
+    if (!scroller || containerWidth === 0 || currentMonthCol === null) return
+    const monthEnd = (currentMonthCol + 1) * weekColumnWidth - CELL_GAP
+    const firstVisibleCol = Math.max(0, Math.ceil((monthEnd - gridWidth) / weekColumnWidth))
+    scroller.scrollLeft = firstVisibleCol * weekColumnWidth
+  }, [containerWidth, gridWidth, currentMonthCol, weekColumnWidth, grid.columns])
 
   return (
     <div ref={outerRef} className="@container flex gap-3">
       {showWeekdayLabels && (
-        <div className="relative shrink-0" style={{ width: 28 }}>
+        <div className="relative shrink-0" style={{ width: WEEKDAY_LABELS_WIDTH }}>
           {WEEKDAY_LABELS.map(({ row, label }) => (
             <span
               key={label}
               className="absolute left-0 text-[length:var(--text-small)] text-text-2"
-              style={{ top: MONTH_LABELS_HEIGHT + row * weekColumnWidth, lineHeight: `${CELL_SIZE}px` }}
+              style={{ top: MONTH_LABELS_HEIGHT + row * weekColumnWidth, lineHeight: `${cellSize}px` }}
             >
               {label}
             </span>
@@ -81,13 +104,14 @@ export function HeatmapCalendar({
       )}
 
       <div
-        className="flex-1 overflow-x-auto pb-1"
+        ref={scrollerRef}
+        className="flex-1 overflow-x-auto overscroll-x-contain pb-1"
         style={{ scrollSnapType: 'x mandatory' }}
         role="group"
         aria-label={`Study heatmap for ${year}`}
       >
         <p className="sr-only">{summary}</p>
-        <div className="relative" style={{ height: MONTH_LABELS_HEIGHT, width: grid.columns * weekColumnWidth }}>
+        <div className="relative" style={{ height: MONTH_LABELS_HEIGHT, width: grid.columns * weekColumnWidth - CELL_GAP }}>
           {grid.monthLabels.map(({ col, label }) => (
             <span
               key={`${label}-${col}`}
@@ -126,7 +150,7 @@ export function HeatmapCalendar({
                     cell={cell}
                     level={level}
                     hueShift={hueShift}
-                    cellSize={CELL_SIZE}
+                    cellSize={cellSize}
                     isSelected={cell.date === selectedDate}
                     isCoarsePointer={isCoarsePointer}
                     prefersReducedMotion={prefersReducedMotion}

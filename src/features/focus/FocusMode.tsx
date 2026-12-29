@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural'
 import { animate, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -233,7 +234,7 @@ export function FocusMode() {
                 <div
                   className="flex items-center gap-2"
                   role="img"
-                  aria-label={`${progress.completedChunksInSession} of ${session.targetChunks} chunks done`}
+                  aria-label={`${progress.completedChunksInSession} of ${session.targetChunks} ${plural(session.targetChunks, 'chunk')} done`}
                 >
                   {Array.from({ length: session.targetChunks }, (_, index) => (
                     <span

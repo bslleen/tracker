@@ -1,7 +1,7 @@
 import { useReducedMotion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import type { Goal, Month } from '@/data/types'
-import { computeLongestStreak, computeStreak, countActiveDays, minutesFromDateMap } from '@/lib/streak'
+import { computeLongestStreak, computeStreak, countActiveDays, dateKey, minutesFromDateMap } from '@/lib/streak'
 import { GoalFilterChips } from './GoalFilterChips'
 import { HeatmapCalendar } from './HeatmapCalendar'
 import { HeatmapDayDetailsCard } from './HeatmapDayDetailsCard'
@@ -26,12 +26,13 @@ export function HeatmapContent({ year, monthDocs, goals, today }: HeatmapContent
   const [range, setRange] = useState<HeatmapRange>(() => (window.matchMedia('(max-width: 767px)').matches ? '6months' : 'year'))
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
 
+  const todayKey = dateKey(today)
   const fullGrid = useMemo(() => buildYearGrid(year, monthDocs), [year, monthDocs])
   const filteredGrid = useMemo(
     () => (selectedGoalId ? filterGridToGoal(fullGrid, selectedGoalId) : fullGrid),
     [fullGrid, selectedGoalId],
   )
-  const displayedGrid = useMemo(() => sliceToRange(filteredGrid, range), [filteredGrid, range])
+  const displayedGrid = useMemo(() => sliceToRange(filteredGrid, range, todayKey), [filteredGrid, range, todayKey])
 
   const minutesMap = useMemo(() => {
     const map: Record<string, number> = {}
@@ -63,6 +64,7 @@ export function HeatmapContent({ year, monthDocs, goals, today }: HeatmapContent
         <HeatmapCalendar
           grid={displayedGrid}
           year={year}
+          today={todayKey}
           hueShift={hueShift}
           selectedDate={selectedDate}
           onSelectDate={setSelectedDate}

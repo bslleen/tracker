@@ -73,7 +73,8 @@ export function NewGoalWizard({ existingGoalCount, onCreated, onCancel }: NewGoa
     <div className="flex flex-col gap-8">
       <StepProgress step={state.step} count={STEP_COUNT} />
 
-      <div className="relative min-h-[22rem] overflow-hidden">
+      {/* The 4px of padding leaves room for focus outlines, which overflow-hidden would cut off. */}
+      <div className="relative -m-1 min-h-[22.5rem] overflow-hidden p-1">
         <AnimatePresence custom={state.direction} mode="wait" initial={false}>
           <motion.div
             key={state.step}

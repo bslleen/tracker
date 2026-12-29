@@ -45,7 +45,7 @@ export function SubjectReviewCard({ goal, index, gridSize, decision, onSelectDec
 
   const chunksRemaining = total - goal.completedChunks
   const minutesRemaining = remainingMinutes(goal.totalMinutes, goal.chunkMinutes, goal.completedChunks)
-  const carryOverPreview = `${chunksRemaining} chunk${chunksRemaining === 1 ? '' : 's'} (${formatHoursMinutes(minutesRemaining)}) move to ${monthName(nextMonth(goal.month))}`
+  const carryOverPreview = `${chunksRemaining} chunk${chunksRemaining === 1 ? '' : 's'} (${formatHoursMinutes(minutesRemaining)}) ${chunksRemaining === 1 ? 'moves' : 'move'} to ${monthName(nextMonth(goal.month))}`
 
   return (
     <motion.div

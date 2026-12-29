@@ -74,27 +74,30 @@ export function buildYearGrid(year: string, months: Month[]): HeatmapGrid {
 
 export type HeatmapRange = 'year' | '6months' | 'month'
 
-const RANGE_WEEKS: Record<HeatmapRange, number> = {
-  year: Number.POSITIVE_INFINITY,
-  '6months': 26,
-  // Any month needs at most 5 week-columns to show every one of its days once padded to whole weeks.
-  month: 5,
-}
+const SIX_MONTHS_IN_WEEKS = 26
 
-/** Slices a grid down to its last N week-columns (the most recent ones) — "year" returns it untouched. */
-export function sliceToRange(grid: HeatmapGrid, range: HeatmapRange): HeatmapGrid {
-  const weeks = RANGE_WEEKS[range]
-  if (!Number.isFinite(weeks) || grid.columns <= weeks) return grid
+/**
+ * Slices a grid down to the week-columns ending with the month of `today`
+ * ("yyyy-mm-dd") — not the last ones of the year, which are still empty until
+ * December. "month" is that month alone, "6months" the 26 weeks up to its end
+ * (or the first 26 of the year, before that many have passed), and "year"
+ * returns the grid untouched.
+ */
+export function sliceToRange(grid: HeatmapGrid, range: HeatmapRange, today: string): HeatmapGrid {
+  const month = columnsOfMonth(grid, today.slice(0, 7))
+  if (range === 'year' || !month) return grid
 
-  const firstKeptCol = grid.columns - weeks
+  const weeks = range === 'month' ? month.last - month.first + 1 : SIX_MONTHS_IN_WEEKS
+  const firstKeptCol = Math.max(0, month.last + 1 - weeks)
+  const isKept = ({ col }: { col: number }) => col >= firstKeptCol && col < firstKeptCol + weeks
   const cells = grid.cells
-    .filter((cell) => cell.col >= firstKeptCol)
+    .filter(isKept)
     .map((cell) => ({ ...cell, col: cell.col - firstKeptCol }))
   const monthLabels = grid.monthLabels
-    .filter((label) => label.col >= firstKeptCol)
+    .filter(isKept)
     .map((label) => ({ ...label, col: label.col - firstKeptCol }))
 
-  return { cells, columns: grid.columns - firstKeptCol, monthLabels }
+  return { cells, columns: weeks, monthLabels }
 }
 
 /** Replaces each cell's minutes with just one goal's share — the filtered view "A filter chip row ... one goal" needs. */
@@ -103,6 +106,23 @@ export function filterGridToGoal(grid: HeatmapGrid, goalId: string): HeatmapGrid
     ...grid,
     cells: grid.cells.map((cell) => ({ ...cell, minutes: cell.byGoal[goalId] ?? 0 })),
   }
+}
+
+/** The first and last week-columns holding a day of `month` ("yyyy-mm"), or null if the grid has none. */
+export function columnsOfMonth(grid: HeatmapGrid, month: string): { first: number; last: number } | null {
+  const cols = grid.cells.filter((cell) => cell.date.startsWith(month)).map((cell) => cell.col)
+  return cols.length > 0 ? { first: Math.min(...cols), last: Math.max(...cols) } : null
+}
+
+/**
+ * The largest whole-pixel cell, from `max` down to `min`, at which every
+ * column fits in `width`. Gaps only sit between columns, so there's one fewer
+ * than there are columns. If not even `min` fits, the grid has to scroll and
+ * gets full-size cells.
+ */
+export function fitCellSize(width: number, columns: number, gap: number, min: number, max: number): number {
+  const size = Math.floor((width + gap) / columns) - gap
+  return size < min ? max : Math.min(max, size)
 }
 
 export type IntensityLevel = 0 | 1 | 2 | 3 | 4

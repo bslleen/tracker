@@ -122,3 +122,96 @@ test('an empty year (no goals, no data) renders without crashing', async ({ page
   await expect(page.locator('span.num').first()).toHaveText('0')
   expect(consoleErrors, `Console errors:\n${consoleErrors.join('\n')}`).toEqual([])
 })
+
+const heatmapBox = (page: import('@playwright/test').Page) => page.getByRole('group', { name: /Study heatmap/ })
+
+for (const width of [1280, 1440, 1920]) {
+  test(`the whole year fits at ${width}px, so it can't be scrolled at all`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await enterDemo(page)
+    await page.getByRole('button', { name: 'Year', exact: true }).click()
+    const box = heatmapBox(page)
+    await expect(box.locator('[style*="scroll-snap-align"]').nth(52)).toBeVisible()
+    const result = await box.evaluate((el) => {
+      const extra = el.scrollWidth - el.clientWidth
+      el.scrollLeft = 50
+      return { extra, scrollLeft: el.scrollLeft }
+    })
+    expect(result).toEqual({ extra: 0, scrollLeft: 0 })
+  })
+}
+
+for (const [date, month] of [['2026-03-03', '2026-03'], ['2026-08-31', '2026-08'], ['2026-12-29', '2026-12']] as const) {
+  for (const width of [375, 768]) {
+    test(`opens on the current month at ${width}px on ${date}`, async ({ page }) => {
+      await page.clock.setFixedTime(new Date(`${date}T12:00:00`))
+      await page.setViewportSize({ width, height: 900 })
+      await enterDemo(page)
+      for (const range of ['Year', '6 months', 'Month']) {
+        await page.getByRole('button', { name: range, exact: true }).click()
+        await page.waitForTimeout(400)
+        const hidden = await heatmapBox(page).evaluate((el, prefix) => {
+          const box = el.getBoundingClientRect()
+          const days = [...el.querySelectorAll(`button[aria-label^="${prefix}"]`)].map((day) => day.getBoundingClientRect())
+          return days.length === 0 ? 'no days' : days.filter((day) => day.left < box.left - 1 || day.right > box.right + 1).length
+        }, month)
+        expect(hidden, range).toBe(0)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+      }
+    })
+  }
+}
+
+/** The fixture page has no app shell, so its grid is wider than the real one. */
+async function enterDemo(page: import('@playwright/test').Page) {
+  await page.addInitScript(() => sessionStorage.setItem('chunks:demo-mode', 'true'))
+  await page.goto('/heatmap')
+  await expect(heatmapBox(page)).toBeVisible()
+}
+
+test('a focused chip keeps its pill shape with one outline', async ({ page }) => {
+  await page.goto('/styleguide/heatmap')
+  const chip = page.getByRole('button', { name: 'All goals' })
+  await expect(chip).toBeVisible()
+  const read = () =>
+    chip.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return { radius: style.borderTopLeftRadius, outline: style.outlineStyle, offset: style.outlineOffset }
+    })
+  const before = await read()
+  await page.keyboard.press('Tab')
+  await chip.focus()
+  await expect(chip).toBeFocused()
+  const after = await read()
+  expect(after.radius).toBe(before.radius)
+  expect(after.outline).toBe('solid')
+  // Inside the box, covering the chip's own border instead of doubling it.
+  expect(after.offset).toBe('-2px')
+})
+
+for (const width of [375, 768, 1440]) {
+  test(`the flame lines up with the streak number and the text below at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/styleguide/heatmap')
+    const label = page.getByText('Current streak')
+    await expect(label).toBeVisible()
+    const gaps = await label.evaluate((text) => {
+      const row = text.previousElementSibling as HTMLElement
+      const [icon, number] = Array.from(row.children)
+      const svg = icon as SVGSVGElement
+      const path = svg.querySelector('path') as SVGPathElement
+      const matrix = path.getScreenCTM() as DOMMatrix
+      const box = path.getBBox()
+      const halfStroke = parseFloat(getComputedStyle(path).strokeWidth) / 2
+      const left = matrix.e + (box.x - halfStroke) * matrix.a
+      const middle = matrix.f + (box.y + box.height / 2) * matrix.d
+      const numberBox = number.getBoundingClientRect()
+      return {
+        left: Math.abs(left - text.getBoundingClientRect().left),
+        middle: Math.abs(middle - (numberBox.top + numberBox.height / 2)),
+      }
+    })
+    expect(gaps.left).toBeLessThanOrEqual(1)
+    expect(gaps.middle).toBeLessThanOrEqual(2)
+  })
+}

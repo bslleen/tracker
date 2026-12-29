@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -144,7 +145,7 @@ export default function GoalDetail() {
               className="text-hero leading-none text-text"
             />
             <p className="text-[length:var(--text-small)] text-text-2">
-              {chunksLeft} chunks left · {formatHoursMinutes(minutesLeft)} left
+              {chunksLeft} {plural(chunksLeft, 'chunk')} left · {formatHoursMinutes(minutesLeft)} left
             </p>
           </motion.div>
 

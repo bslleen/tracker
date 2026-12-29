@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural'
 import * as Popover from '@radix-ui/react-popover'
 import { useReducedMotion } from 'motion/react'
 import { createPortal } from 'react-dom'
@@ -106,7 +107,7 @@ function MiniChunkGrid({
     <div
       className={cn('grid grid-cols-[repeat(auto-fill,minmax(6px,1fr))] gap-1', className)}
       role="img"
-      aria-label={`${completed} of ${total} chunks completed`}
+      aria-label={`${completed} of ${total} ${plural(total, 'chunk')} completed`}
     >
       {Array.from({ length: count }, (_, index) => {
         const filled = index < (completed ?? 0)
@@ -420,7 +421,7 @@ function FullChunkGrid({
             // exactly the right property for "this chunk is filled".
             role={interactive ? 'listbox' : 'img'}
             aria-multiselectable={interactive ? true : undefined}
-            aria-label={label ? `${label}: ${completed} of ${total} chunks completed` : `${completed} of ${total} chunks completed`}
+            aria-label={label ? `${label}: ${completed} of ${total} ${plural(total, 'chunk')} completed` : `${completed} of ${total} ${plural(total, 'chunk')} completed`}
             className="isolate grid"
             style={{
               gridTemplateColumns: `repeat(${effectiveLayout.columns}, ${effectiveLayout.cellSize}px)`,

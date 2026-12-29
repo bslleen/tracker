@@ -162,7 +162,7 @@ export function CommandPalette() {
             value={search}
             onValueChange={setSearch}
             placeholder="Log 25 min to French, focus on Chess…"
-            className="w-full border-b border-hairline bg-transparent px-1 pb-3 text-[length:var(--text-body)] text-text outline-none placeholder:text-text-2"
+            className="w-full border-b border-hairline bg-transparent px-2.5 py-3 text-[length:var(--text-body)] text-text outline-none placeholder:text-text-2"
           />
           <Command.List className="max-h-[60vh] flex-1 overflow-y-auto pt-1.5 md:max-h-80">
             <Command.Empty className="px-3 py-6 text-center text-[length:var(--text-small)] text-text-2">

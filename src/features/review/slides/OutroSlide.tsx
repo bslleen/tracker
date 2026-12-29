@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural'
 import { motion } from 'motion/react'
 import { Button } from '@/components/ui'
 import { containerVariants, itemVariants } from '../reviewVariants'
@@ -26,7 +27,7 @@ export function OutroSlide({ year, totalHours, totalChunks, topSubjectName, onSh
 
       <motion.div variants={itemVariants(prefersReducedMotion)} className="flex flex-col gap-6">
         <HeadlineStat value={`${Math.round(totalHours)}h`} label="studied" />
-        <HeadlineStat value={totalChunks} label="chunks filled" />
+        <HeadlineStat value={totalChunks} label={`${plural(totalChunks, 'chunk')} filled`} />
         {topSubjectName && <HeadlineStat value={topSubjectName} label="top subject" />}
       </motion.div>
 

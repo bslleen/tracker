@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural'
 import { StreakIcon } from '@/components/icons'
 import { parseDateKey } from '@/lib/streak'
 import type { ReviewSlide } from './insights'
@@ -32,7 +33,7 @@ export function StorySlideContent({ slide, prefersReducedMotion, onShare, isShar
           captionAbove={`Your ${slide.year} in chunks`}
           value={slide.totalChunks}
           format={(value) => `${Math.round(value)}`}
-          captionBelow="chunks filled"
+          captionBelow={`${plural(slide.totalChunks, 'chunk')} filled`}
           prefersReducedMotion={prefersReducedMotion}
         />
       )
@@ -43,7 +44,7 @@ export function StorySlideContent({ slide, prefersReducedMotion, onShare, isShar
           captionAbove="Total hours studied"
           value={slide.hours}
           format={(value) => `${Math.round(value)}h`}
-          captionBelow={`That's ${slide.days.toFixed(1)} days`}
+          captionBelow={`That's ${slide.days.toFixed(1)} ${plural(Number(slide.days.toFixed(1)), 'day')}`}
           prefersReducedMotion={prefersReducedMotion}
         />
       )

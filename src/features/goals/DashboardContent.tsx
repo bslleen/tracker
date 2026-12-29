@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural'
 import { animate } from 'motion/react'
 import { useEffect, useMemo, useRef } from 'react'
 import type { Goal, Month } from '@/data/types'
@@ -170,7 +171,7 @@ function GiantStat({ value }: { value: number }) {
       <span ref={ref} className={cn('num whitespace-nowrap text-hero leading-none text-text')}>
         {value}
       </span>
-      <span className="text-[length:var(--text-small)] text-text-2">hours studied this month</span>
+      <span className="text-[length:var(--text-small)] text-text-2">{plural(value, 'hour')} studied this month</span>
     </div>
   )
 }

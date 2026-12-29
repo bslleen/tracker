@@ -1,3 +1,4 @@
+import { plural } from '@/lib/plural'
 import { forwardRef } from 'react'
 import { OverlayPortal } from '@/components/OverlayPortal'
 
@@ -38,7 +39,7 @@ export const ReviewShareCard = forwardRef<HTMLDivElement, ReviewShareCardProps>(
           <span className="num leading-none" style={{ fontSize: 120 }}>
             {totalChunks}
           </span>
-          <span className="text-[length:var(--text-small)] text-text-2">chunks filled</span>
+          <span className="text-[length:var(--text-small)] text-text-2">{plural(totalChunks, 'chunk')} filled</span>
         </div>
 
         {topSubjectName && (

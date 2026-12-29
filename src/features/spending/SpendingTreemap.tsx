@@ -24,7 +24,7 @@ export function SpendingTreemap({ categories, selectedCategory, onSelectCategory
             key={rect.category}
             type="button"
             onClick={() => onSelectCategory(selectedCategory === rect.category ? null : rect.category)}
-            className="absolute flex flex-col items-start justify-end overflow-hidden p-2 text-left"
+            className="absolute flex flex-col items-start justify-end overflow-hidden rounded-none p-2 text-left"
             style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height, backgroundColor: rect.color }}
             initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.95 }}
             animate={{ opacity: isDimmed ? 0.4 : 1, scale: 1 }}

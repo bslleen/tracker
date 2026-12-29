@@ -1,6 +1,7 @@
 import { getFirebaseDb } from '@/lib/firebase'
 import { recordReads } from '@/lib/firestoreDevCounter'
 import { DEMO_UID, readDemoSessions } from './demo/store'
+import { readQuery } from './readFirestore'
 import type { Session } from './types'
 import { useAuth } from './useAuth'
 import { type CachedQueryResult, useCachedQuery } from './useCachedQuery'
@@ -12,7 +13,7 @@ export function useSessions(goalId: string, limit = 20): CachedQueryResult<Sessi
 
   return useCachedQuery<Session[]>(key, async () => {
     if (uid === DEMO_UID) return readDemoSessions(goalId, limit)
-    const [db, { collection, getDocs, limit: limitTo, orderBy, query, where }] = await Promise.all([
+    const [db, { collection, limit: limitTo, orderBy, query, where }] = await Promise.all([
       getFirebaseDb(),
       import('firebase/firestore'),
     ])
@@ -22,7 +23,7 @@ export function useSessions(goalId: string, limit = 20): CachedQueryResult<Sessi
       orderBy('date', 'desc'),
       limitTo(limit),
     )
-    const snapshot = await getDocs(sessionsQuery)
+    const snapshot = await readQuery(sessionsQuery)
     recordReads(snapshot.docs.length)
     return snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }) as Session)
   })

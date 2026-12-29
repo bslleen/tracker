@@ -22,7 +22,7 @@ export function HeatmapRangeToggle({ value, onChange }: HeatmapRangeToggleProps)
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            'min-h-9 rounded-full px-3 text-[length:var(--text-small)] transition-colors',
+            'min-h-11 min-w-11 rounded-full px-3 text-[length:var(--text-small)] transition-colors',
             value === option.value ? 'bg-accent/15 text-text' : 'text-text-2 hover:text-text',
           )}
         >

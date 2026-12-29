@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LogoutButton } from '@/components/LogoutButton'
 import { PageHeader } from '@/components/PageHeader'
 import { Button, Card } from '@/components/ui'
 import { linkGoogleAccount, useAuth } from '@/data/useAuth'
@@ -43,13 +44,13 @@ export default function Settings() {
             aria-label="Focus completion chime"
             onClick={() => setChimeSetting(!chimeEnabled)}
             className={cn(
-              'relative h-7 w-12 shrink-0 rounded-full border border-hairline transition-colors',
+              'relative h-7 w-12 shrink-0 before:absolute before:-inset-2 rounded-full border border-hairline transition-colors',
               chimeEnabled ? 'bg-accent/30' : 'bg-surface-2',
             )}
           >
             <span
               className={cn(
-                'absolute top-0.5 h-5 w-5 rounded-full bg-text transition-transform',
+                'absolute top-[3px] left-0 h-5 w-5 rounded-full bg-text transition-transform',
                 chimeEnabled ? 'translate-x-[22px]' : 'translate-x-0.5',
               )}
             />
@@ -69,6 +70,8 @@ export default function Settings() {
           {error && <p className="mt-2 text-[length:var(--text-small)] text-danger">{error}</p>}
         </Card>
       )}
+
+      <LogoutButton className="w-fit border border-hairline" />
     </div>
   )
 }

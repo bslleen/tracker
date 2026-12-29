@@ -1,3 +1,4 @@
+import { LoadGate } from '@/components/LoadGate'
 import { useGoals } from '@/data/useGoals'
 import { useYearSummary } from '@/data/useYearSummary'
 import { HeatmapContent } from '@/features/heatmap/HeatmapContent'
@@ -7,8 +8,12 @@ import { currentMonth } from '@/lib/chunks'
 export default function Heatmap() {
   const today = useToday()
   const year = currentMonth().slice(0, 4)
-  const { data: monthDocs } = useYearSummary(year)
-  const { data: goals } = useGoals(currentMonth())
+  const monthDocs = useYearSummary(year)
+  const goals = useGoals(currentMonth())
 
-  return <HeatmapContent year={year} monthDocs={monthDocs ?? []} goals={goals ?? []} today={today} />
+  return (
+    <LoadGate queries={[monthDocs, goals]}>
+      <HeatmapContent year={year} monthDocs={monthDocs.data ?? []} goals={goals.data ?? []} today={today} />
+    </LoadGate>
+  )
 }

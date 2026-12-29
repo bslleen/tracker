@@ -142,7 +142,7 @@ export function CommandPalette() {
         type="button"
         aria-label="Search / Command"
         onClick={() => commandPaletteStore.open()}
-        className="z-nav fixed right-[var(--gutter)] flex h-11 w-11 items-center justify-center rounded-full border border-hairline bg-surface text-text-2 md:hidden"
+        className="z-nav absolute right-[var(--gutter)] flex h-11 w-11 items-center justify-center rounded-full border border-hairline bg-surface text-text-2 md:hidden"
         style={{ top: 'calc(env(safe-area-inset-top) + var(--gutter))' }}
       >
         <SearchIcon />

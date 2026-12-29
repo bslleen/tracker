@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ArrowLeftIcon } from '@/components/icons'
+import { LoadGate } from '@/components/LoadGate'
 import { AnimatedNumber, Button } from '@/components/ui'
 import { deleteGoal, setGoalStatus } from '@/data/goalWrites'
 import { logSession, undoSession } from '@/data/sessionWrites'
@@ -24,22 +25,22 @@ export default function GoalDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { user } = useAuth()
-  const { data: goal, isLoading } = useGoal(id ?? '')
-  const { data: recentSessions } = useSessions(id ?? '', 10)
-  const { data: monthSummary } = useMonthSummary(currentMonth())
+  const goalQuery = useGoal(id ?? '')
+  const sessionsQuery = useSessions(id ?? '', 10)
+  const monthQuery = useMonthSummary(currentMonth())
+  const goal = goalQuery.data
+  const recentSessions = sessionsQuery.data
   const [isLogOpen, setIsLogOpen] = useState(false)
   const [isChunkSizeOpen, setIsChunkSizeOpen] = useState(false)
   const [isAnimatingLayout, setIsAnimatingLayout] = useState(false)
-
-  if (isLoading) {
-    return <div className="min-h-[50vh]" />
-  }
 
   if (!goal) {
     return (
       <div className="flex flex-col gap-4">
         <BackButton />
-        <p className="text-[length:var(--text-small)] text-text-2">This goal doesn't exist (or isn't yours).</p>
+        <LoadGate queries={[goalQuery]}>
+          <p className="text-[length:var(--text-small)] text-text-2">This goal doesn't exist (or isn't yours).</p>
+        </LoadGate>
       </div>
     )
   }
@@ -170,12 +171,14 @@ export default function GoalDetail() {
         </Button>
       </div>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-[length:var(--text-small)] text-text-2">Recent sessions</h2>
-        <SessionsList sessions={recentSessions ?? []} />
-      </section>
+      <LoadGate queries={[goalQuery, sessionsQuery, monthQuery]}>
+        <section className="flex flex-col gap-3">
+          <h2 className="text-[length:var(--text-small)] text-text-2">Recent sessions</h2>
+          <SessionsList sessions={recentSessions ?? []} />
+        </section>
 
-      <WeeklySparkline goalId={goal.id} monthSummary={monthSummary} />
+        <WeeklySparkline goalId={goal.id} monthSummary={monthQuery.data} />
+      </LoadGate>
 
       <LogTimeSheet open={isLogOpen} onOpenChange={setIsLogOpen} initialGoalId={goal.id} />
       <ChangeChunkSizeDialog goal={goal} open={isChunkSizeOpen} onOpenChange={setIsChunkSizeOpen} />

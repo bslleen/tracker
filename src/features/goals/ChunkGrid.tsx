@@ -16,7 +16,7 @@ import { getOverlayRoot } from '@/lib/overlay-root'
 import { cn } from '@/lib/cn'
 import { ChunkCell } from './ChunkCell'
 import { ChunkGridCanvas } from './ChunkGridCanvas'
-import { computeChunkGridLayout, getNeighborIndices, type ChunkGridLayout } from './chunkGridLayout'
+import { computeChunkGridLayout, getNeighborIndices, MAX_CELL, type ChunkGridLayout } from './chunkGridLayout'
 
 export interface ChunkGridProps {
   total: number
@@ -36,6 +36,9 @@ export interface ChunkGridProps {
 const CANVAS_THRESHOLD = 1500
 const GLOW_WINDOW = 12
 const HOUR_LABEL_MIN_CONTAINER_WIDTH = 480
+/** The label column (w-6) plus its margin (mr-2). */
+const HOUR_LABEL_SPACE = 32
+const LARGE_MAX_CELL = 32
 const LONG_PRESS_MS = 500
 const PROXIMITY_RADIUS = 2
 
@@ -147,15 +150,19 @@ function FullChunkGrid({
   const { ref: outerRef, width: containerWidth } = useContainerWidth<HTMLDivElement>()
   const gridRef = useRef<HTMLDivElement>(null)
 
-  const layout = computeChunkGridLayout({
-    containerWidth: containerWidth || 1,
-    chunkMinutes,
-    pointerKind: isCoarsePointer ? 'coarse' : 'fine',
-  })
-  const effectiveLayout: ChunkGridLayout =
-    size === 'lg' ? { ...layout, cellSize: Math.min(32, Math.max(16, layout.cellSize * 1.2)) } : layout
-
-  const showHourLabels = effectiveLayout.rowsPerHour !== null && containerWidth >= HOUR_LABEL_MIN_CONTAINER_WIDTH
+  const layoutForWidth = (width: number): ChunkGridLayout =>
+    computeChunkGridLayout({
+      containerWidth: width || 1,
+      chunkMinutes,
+      pointerKind: isCoarsePointer ? 'coarse' : 'fine',
+      maxCell: size === 'lg' ? LARGE_MAX_CELL : MAX_CELL,
+    })
+  // The hour labels take their space from the grid's own width, so the two
+  // together never get wider than the container.
+  const labelledLayout =
+    containerWidth >= HOUR_LABEL_MIN_CONTAINER_WIDTH ? layoutForWidth(containerWidth - HOUR_LABEL_SPACE) : null
+  const showHourLabels = labelledLayout !== null && labelledLayout.rowsPerHour !== null
+  const effectiveLayout = showHourLabels ? labelledLayout : layoutForWidth(containerWidth)
 
   // "Adjust state when a prop changes" (React's documented pattern) rather
   // than an effect: the previous `completed` is needed synchronously, in

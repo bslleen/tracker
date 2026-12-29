@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { LoadGate } from '@/components/LoadGate'
 import { ResponsiveModal } from '@/components/ResponsiveModal'
 import { Button } from '@/components/ui'
 import { useGoals } from '@/data/useGoals'
@@ -15,7 +16,8 @@ const CHUNK_OPTIONS = [1, 2, 3] as const
 export function FocusStartSheet() {
   const { open, goalId: initialGoalId } = useFocusPicker()
   const month = currentMonth()
-  const { data: goals } = useGoals(month)
+  const goalsQuery = useGoals(month)
+  const goals = goalsQuery.data
   const activeGoals = useMemo(() => goals?.filter((goal) => goal.status === 'active') ?? [], [goals])
 
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null)
@@ -49,7 +51,9 @@ export function FocusStartSheet() {
   return (
     <ResponsiveModal open={open} onOpenChange={(next) => !next && closeFocusPicker()} title="Focus">
       {activeGoals.length === 0 ? (
-        <p className="text-[length:var(--text-small)] text-text-2">Create a goal first to focus on it.</p>
+        <LoadGate queries={[goalsQuery]}>
+          <p className="text-[length:var(--text-small)] text-text-2">Create a goal first to focus on it.</p>
+        </LoadGate>
       ) : (
         <div className="flex flex-col gap-8">
           <GoalPicker goals={activeGoals} selectedGoalId={selectedGoalId} onSelect={setSelectedGoalId} />

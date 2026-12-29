@@ -1,6 +1,17 @@
 # Chunks
 
-A self-learning tracker. See [CLAUDE.md](./CLAUDE.md) for the full product brief and conventions.
+**Live app: https://tracker-bldi.vercel.app** (choose "Try the demo" to look around without an account)
+
+Chunks helps you learn a little every day. Set a monthly goal, such as 40 hours
+of French, and it becomes a grid of small squares, one for each short study
+session. Log time or run the focus timer to fill them in. It also has a study
+heatmap with streaks, sleep and spending trackers, a month-end review and a
+year in review.
+
+![The Chunks dashboard in demo mode, with monthly goals shown as grids of green squares](./docs/screenshot.png)
+
+Built with React, TypeScript, Tailwind CSS and Firebase. See
+[CLAUDE.md](./CLAUDE.md) for the full product brief and conventions.
 
 ## Setup
 
@@ -82,7 +93,9 @@ npm run test:rules
 This starts the Firestore emulator (`firebase emulators:exec`), runs
 `firestore-rules/firestore.rules.test.ts` against it with
 `@firebase/rules-unit-testing` (real rules engine, not a reimplementation),
-then tears the emulator down. 18 cases, all passing: user A can't read or
+then tears the emulator down. It also runs `firestore-rules/accountData.test.tsx`,
+which drives the app's real save functions, hooks and pages as a signed-in
+user. The rules cases check that user A can't read or
 write user B's goals/sessions/spending/month docs, unauthenticated requests
 are rejected, sessions are immutable after creation, and invalid shapes
 (unknown fields, missing required fields, bad `status`, `completedChunks`
@@ -252,8 +265,8 @@ is the more honest signal for how fast the app itself actually is.
 - [x] `npm run build` — passes
 - [x] `npm run lint` (ESLint + `scripts/check-z-index.mjs`) — passes
 - [x] `npm test` (Vitest, 189 tests) — passes
-- [x] `npx playwright test` (82 e2e tests — `e2e/demo-mode.spec.ts` + `e2e/a11y.spec.ts` + the rest) — passes
+- [x] `npx playwright test` (97 e2e tests — `e2e/demo-mode.spec.ts` + `e2e/a11y.spec.ts` + the rest) — passes
 - [x] `npm run test:smoke` (Playwright against the actual production build + `vite preview`, not dev server) — passes
-- [x] `npm run test:rules` (18 Firestore rules tests against the real emulator) — passes
+- [x] `npm run test:rules` (Firestore rules and signed-in account tests against the real emulator) — passes
 - [x] Lighthouse mobile — Accessibility 100, Best Practices 100, SEO 100, Performance 100 (observed) / 79 (simulated, local-server-latency-skewed — see above)
 - [x] Bundle — `dist/bundle-stats.html`; ~212KB gzip initial JS for `/`

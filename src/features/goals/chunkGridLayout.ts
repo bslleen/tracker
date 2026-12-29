@@ -39,8 +39,10 @@ export function computeChunkGridLayout(input: {
   containerWidth: number
   chunkMinutes: number
   pointerKind: PointerKind
+  /** Largest cell allowed, when there's room for it. */
+  maxCell?: number
 }): ChunkGridLayout {
-  const { containerWidth, chunkMinutes, pointerKind } = input
+  const { containerWidth, chunkMinutes, pointerKind, maxCell = MAX_CELL } = input
   const minCell = pointerKind === 'coarse' ? MIN_CELL_TOUCH : MIN_CELL_POINTER
   const chunksPerHour = 60 / chunkMinutes
   const candidates = candidateColumns(chunkMinutes)
@@ -48,11 +50,13 @@ export function computeChunkGridLayout(input: {
   let columns: number
   if (candidates) {
     columns = Math.min(...candidates)
-    for (const candidate of candidates) {
-      if (cellSizeForColumns(containerWidth, candidate, GAP_SMALL) >= minCell) {
-        columns = candidate
-        break
-      }
+    const fitting = candidates.find((candidate) => cellSizeForColumns(containerWidth, candidate, GAP_SMALL) >= minCell)
+    if (fitting) {
+      columns = fitting
+    } else if (cellSizeForColumns(containerWidth, columns, GAP_SMALL) < MIN_CELL) {
+      // Very short chunks (e.g. 1 minute: 30 columns at the least) on a narrow
+      // screen. Drop the hour alignment rather than overflow the container.
+      columns = Math.max(1, Math.floor((containerWidth + GAP_SMALL) / (MIN_CELL + GAP_SMALL)))
     }
   } else {
     columns = IRREGULAR_ROW_SIZE
@@ -64,7 +68,7 @@ export function computeChunkGridLayout(input: {
     gap = GAP_LARGE
     cellSize = cellSizeForColumns(containerWidth, columns, gap)
   }
-  cellSize = Math.min(MAX_CELL, Math.max(MIN_CELL, cellSize))
+  cellSize = Math.min(maxCell, Math.max(MIN_CELL, cellSize))
 
   let rowsPerHour: number | null = null
   if (candidates) {

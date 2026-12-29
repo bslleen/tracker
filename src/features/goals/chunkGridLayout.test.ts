@@ -35,6 +35,11 @@ describe('computeChunkGridLayout', () => {
     expect(narrow.columns).toBe(12)
   })
 
+  it.each([1, 2, 3, 5, 15])('never overflows a phone-width card, even with %i-minute chunks', (chunkMinutes) => {
+    const layout = computeChunkGridLayout({ containerWidth: 280, chunkMinutes, pointerKind: 'coarse' })
+    expect(layout.columns * layout.cellSize + layout.gap * (layout.columns - 1)).toBeLessThanOrEqual(280)
+  })
+
   it('requires larger cells on touch than pointer devices, which can push columns down', () => {
     const pointer = computeChunkGridLayout({ containerWidth: 150, chunkMinutes: 15, pointerKind: 'fine' })
     const touch = computeChunkGridLayout({ containerWidth: 150, chunkMinutes: 15, pointerKind: 'coarse' })

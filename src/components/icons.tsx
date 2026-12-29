@@ -228,3 +228,12 @@ export function ChevronRightIcon(props: IconProps) {
     </Icon>
   )
 }
+
+export function LogoutIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M10 4H6a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 6 20h4" />
+      <path d="M15 8l4 4-4 4M19 12H9.5" />
+    </Icon>
+  )
+}

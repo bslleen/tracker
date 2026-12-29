@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { MinusIcon, PlusIcon } from '@/components/icons'
+import { LoadGate } from '@/components/LoadGate'
 import { ResponsiveModal } from '@/components/ResponsiveModal'
 import { AnimatedNumber, Button, IconButton } from '@/components/ui'
 import { logSession, undoSession } from '@/data/sessionWrites'
@@ -27,7 +28,8 @@ export interface LogTimeSheetProps {
 export function LogTimeSheet({ open, onOpenChange, initialGoalId }: LogTimeSheetProps) {
   const { user } = useAuth()
   const month = currentMonth()
-  const { data: goals } = useGoals(month)
+  const goalsQuery = useGoals(month)
+  const goals = goalsQuery.data
   const activeGoals = useMemo(() => goals?.filter((goal) => goal.status === 'active') ?? [], [goals])
 
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null)
@@ -102,7 +104,9 @@ export function LogTimeSheet({ open, onOpenChange, initialGoalId }: LogTimeSheet
   return (
     <ResponsiveModal open={open} onOpenChange={onOpenChange} title="Log time">
       {activeGoals.length === 0 ? (
-        <p className="text-[length:var(--text-small)] text-text-2">Create a goal first to log time against it.</p>
+        <LoadGate queries={[goalsQuery]}>
+          <p className="text-[length:var(--text-small)] text-text-2">Create a goal first to log time against it.</p>
+        </LoadGate>
       ) : (
         <div className="flex flex-col gap-8">
           <GoalPicker goals={activeGoals} selectedGoalId={selectedGoalId} onSelect={setSelectedGoalId} />

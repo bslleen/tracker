@@ -5,10 +5,9 @@ import { DEMO_UID, demoLogSleep } from './demo/store'
 import type { SleepEntry } from './types'
 
 /**
- * Written via a dotted field path (`sleep.${day}`), not a nested object — the
- * same reasoning as sessionWrites.ts's day totals: `merge: true` only
- * shallow-merges top-level keys, so a nested `{ sleep: { [day]: entry } }`
- * would silently replace the whole `sleep` map instead of merging into it.
+ * Written as a nested object: `merge: true` merges maps at every depth, so the
+ * other nights and the study days are kept. Dotted names would be saved as
+ * literal field names here — see monthDoc.ts.
  */
 export async function logSleep(uid: string, month: string, day: string, entry: SleepEntry): Promise<void> {
   if (uid === DEMO_UID) {
@@ -16,7 +15,7 @@ export async function logSleep(uid: string, month: string, day: string, entry: S
   } else {
     const [db, { doc, setDoc }] = await Promise.all([getFirebaseDb(), import('firebase/firestore')])
     const monthRef = doc(db, 'users', uid, 'months', month)
-    await setDoc(monthRef, { [`sleep.${day}`]: entry }, { merge: true })
+    await setDoc(monthRef, { sleep: { [day]: entry } }, { merge: true })
     recordWrites(1)
   }
   invalidate(`month:${uid}:${month}`)

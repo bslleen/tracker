@@ -45,7 +45,7 @@ function Chip({
       aria-pressed={isSelected}
       onClick={onClick}
       className={cn(
-        'flex min-h-9 max-w-40 items-center gap-1.5 truncate rounded-full border px-3 text-[length:var(--text-small)] transition-colors',
+        'flex min-h-11 max-w-40 items-center gap-1.5 truncate rounded-full border px-3 text-[length:var(--text-small)] transition-colors',
         isSelected ? 'border-accent bg-accent/10 text-text' : 'border-hairline text-text-2 hover:text-text',
       )}
     >

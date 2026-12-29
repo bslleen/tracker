@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { LoadGate } from '@/components/LoadGate'
 import { useAuth } from '@/data/useAuth'
 import { useGoals } from '@/data/useGoals'
 import { useMonthSummary } from '@/data/useMonthSummary'
@@ -17,9 +18,9 @@ export default function Dashboard() {
   const month = currentMonth()
   const prevMonth = previousMonth(month)
 
-  const { data: goals, isLoading: isLoadingGoals } = useGoals(month)
-  const { data: monthSummary } = useMonthSummary(month)
-  const { data: prevMonthSummary } = useMonthSummary(prevMonth)
+  const goals = useGoals(month)
+  const monthSummary = useMonthSummary(month)
+  const prevMonthSummary = useMonthSummary(prevMonth)
 
   const [isLocalCreateOpen, setIsLocalCreateOpen] = useState(false)
   const isGlobalCreateOpen = newGoalModalStore.useIsOpen()
@@ -39,20 +40,22 @@ export default function Dashboard() {
     <div className="flex flex-col gap-6">
       <MonthEndBanner />
 
-      <DashboardContent
-        goals={goals ?? []}
-        isLoadingGoals={isLoadingGoals}
-        monthSummary={monthSummary}
-        prevMonthSummary={prevMonthSummary}
-        month={month}
-        prevMonth={prevMonth}
-        today={today}
-        displayName={user?.displayName}
-        justCreatedGoalId={justCreatedGoalId}
-        onPulseEnd={() => setJustCreatedGoalId(null)}
-        onCreateGoal={() => setIsLocalCreateOpen(true)}
-        animateEntrance={animateEntrance}
-      />
+      <LoadGate queries={[goals, monthSummary, prevMonthSummary]} showWhileLoading>
+        <DashboardContent
+          goals={goals.data ?? []}
+          isLoadingGoals={goals.isLoading}
+          monthSummary={monthSummary.data}
+          prevMonthSummary={prevMonthSummary.data}
+          month={month}
+          prevMonth={prevMonth}
+          today={today}
+          displayName={user?.displayName}
+          justCreatedGoalId={justCreatedGoalId}
+          onPulseEnd={() => setJustCreatedGoalId(null)}
+          onCreateGoal={() => setIsLocalCreateOpen(true)}
+          animateEntrance={animateEntrance}
+        />
+      </LoadGate>
 
       <NewGoalModal
         open={isCreateOpen}

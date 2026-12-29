@@ -34,9 +34,9 @@ function invalidateSessionWrite(uid: string, goalId: string, month: string) {
  * can't silently clobber a more recent value — e.g. a log from another tab),
  * computes how many whole chunks this session completes, then writes the
  * session doc, the goal's completedChunks/carryMinutes, and the month doc's
- * day/byGoal totals (via dotted field paths, not a nested object — Firestore's
- * `merge: true` only shallow-merges top-level keys, so a nested object would
- * silently replace the whole `days.03` map instead of merging into it).
+ * day/byGoal totals. Those are a nested object on purpose: `merge: true` merges
+ * maps at every depth, while dotted names are only understood by update() —
+ * set() saves them as literal field names (see monthDoc.ts).
  */
 export async function logSession({ uid, goalId, month, day, minutes }: LogSessionInput): Promise<LogSessionResult> {
   if (uid === DEMO_UID) {
@@ -87,8 +87,7 @@ export async function logSession({ uid, goalId, month, day, minutes }: LogSessio
     tx.set(
       monthRef,
       {
-        [`days.${day}.total`]: increment(minutes),
-        [`days.${day}.byGoal.${goalId}`]: increment(minutes),
+        days: { [day]: { total: increment(minutes), byGoal: { [goalId]: increment(minutes) } } },
       },
       { merge: true },
     )
@@ -142,8 +141,7 @@ export async function undoSession(uid: string, sessionId: string): Promise<void>
     tx.set(
       monthRef,
       {
-        [`days.${day}.total`]: increment(-session.minutes),
-        [`days.${day}.byGoal.${session.goalId}`]: increment(-session.minutes),
+        days: { [day]: { total: increment(-session.minutes), byGoal: { [session.goalId]: increment(-session.minutes) } } },
       },
       { merge: true },
     )

@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
+import { LogoutButton } from '@/components/LogoutButton'
 import { SearchIcon } from '@/components/icons'
 import { commandPaletteStore } from '@/components/commandPaletteStore'
 import { Kbd } from '@/components/ui/Kbd'
@@ -12,7 +13,7 @@ export function Sidebar() {
 
   return (
     <nav
-      className="z-nav fixed inset-y-0 left-0 hidden flex-col border-r border-hairline bg-surface p-4 lg:flex"
+      className="z-nav fixed inset-y-0 left-0 hidden flex-col overflow-y-auto border-r border-hairline bg-surface p-4 lg:flex"
       style={{ width: 'var(--nav-sidebar-width)' }}
     >
       <div className="mb-6 px-2 text-[length:var(--text-body)] font-medium text-text">Chunks</div>
@@ -56,9 +57,8 @@ export function Sidebar() {
         })}
       </div>
 
-      <div className="mt-auto flex items-center gap-3 px-2 pt-4">
-        <div className="h-9 w-9 rounded-full border border-hairline bg-surface-2" aria-hidden="true" />
-        <span className="text-[length:var(--text-small)] text-text-2">Account</span>
+      <div className="mt-auto pt-4">
+        <LogoutButton className="w-full justify-start gap-3 text-text-2 hover:bg-surface-2 hover:text-text" />
       </div>
     </nav>
   )

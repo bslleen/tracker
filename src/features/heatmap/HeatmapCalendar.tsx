@@ -6,6 +6,8 @@ import { computeIntensityLevel, dayIndexInYear, maxMinutesInGrid, type HeatmapGr
 
 const CELL_SIZE = 13
 const CELL_GAP = 3
+/** The month names sit above the first row of cells; the weekday names start below them too. */
+const MONTH_LABELS_HEIGHT = 24
 const WEEKDAY_LABEL_MIN_CONTAINER_WIDTH = 420
 const WEEKDAY_LABELS: { row: number; label: string }[] = [
   { row: 0, label: 'Mon' },
@@ -65,12 +67,12 @@ export function HeatmapCalendar({
   return (
     <div ref={outerRef} className="@container flex gap-3">
       {showWeekdayLabels && (
-        <div className="relative shrink-0 pt-6" style={{ width: 24 }}>
+        <div className="relative shrink-0" style={{ width: 28 }}>
           {WEEKDAY_LABELS.map(({ row, label }) => (
             <span
               key={label}
               className="absolute left-0 text-[length:var(--text-small)] text-text-2"
-              style={{ top: row * weekColumnWidth }}
+              style={{ top: MONTH_LABELS_HEIGHT + row * weekColumnWidth, lineHeight: `${CELL_SIZE}px` }}
             >
               {label}
             </span>
@@ -85,7 +87,7 @@ export function HeatmapCalendar({
         aria-label={`Study heatmap for ${year}`}
       >
         <p className="sr-only">{summary}</p>
-        <div className="relative" style={{ height: 24, width: grid.columns * weekColumnWidth }}>
+        <div className="relative" style={{ height: MONTH_LABELS_HEIGHT, width: grid.columns * weekColumnWidth }}>
           {grid.monthLabels.map(({ col, label }) => (
             <span
               key={`${label}-${col}`}

@@ -1,6 +1,7 @@
 import { getFirebaseDb } from '@/lib/firebase'
 import { recordReads } from '@/lib/firestoreDevCounter'
 import { DEMO_UID, readDemoSpending } from './demo/store'
+import { readQuery } from './readFirestore'
 import type { SpendingEntry } from './types'
 import { useAuth } from './useAuth'
 import { type CachedQueryResult, useCachedQuery } from './useCachedQuery'
@@ -15,7 +16,7 @@ export function useSpending(month: string): CachedQueryResult<SpendingEntry[]> {
 
   return useCachedQuery<SpendingEntry[]>(key, async () => {
     if (uid === DEMO_UID) return readDemoSpending(month)
-    const [db, { collection, getDocs, limit: limitTo, orderBy, query, where }] = await Promise.all([
+    const [db, { collection, limit: limitTo, orderBy, query, where }] = await Promise.all([
       getFirebaseDb(),
       import('firebase/firestore'),
     ])
@@ -26,7 +27,7 @@ export function useSpending(month: string): CachedQueryResult<SpendingEntry[]> {
       orderBy('date', 'desc'),
       limitTo(MAX_ENTRIES),
     )
-    const snapshot = await getDocs(spendingQuery)
+    const snapshot = await readQuery(spendingQuery)
     recordReads(snapshot.docs.length)
     return snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }) as SpendingEntry)
   })

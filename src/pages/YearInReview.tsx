@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { LoadGate } from '@/components/LoadGate'
 import { useYearGoals } from '@/data/useYearGoals'
 import { useYearSpending } from '@/data/useYearSpending'
 import { useYearSummary } from '@/data/useYearSummary'
@@ -8,14 +9,18 @@ import { currentMonth } from '@/lib/chunks'
 
 export default function YearInReview() {
   const year = currentMonth().slice(0, 4)
-  const { data: goals } = useYearGoals(year)
-  const { data: months } = useYearSummary(year)
-  const { data: spending } = useYearSpending(year)
+  const goals = useYearGoals(year)
+  const months = useYearSummary(year)
+  const spending = useYearSpending(year)
 
   const slides = useMemo(
-    () => buildReviewSlides({ year, goals: goals ?? [], months: months ?? [], spending: spending ?? [] }),
-    [year, goals, months, spending],
+    () => buildReviewSlides({ year, goals: goals.data ?? [], months: months.data ?? [], spending: spending.data ?? [] }),
+    [year, goals.data, months.data, spending.data],
   )
 
-  return <ReviewLauncher year={year} slides={slides} />
+  return (
+    <LoadGate queries={[goals, months, spending]}>
+      <ReviewLauncher year={year} slides={slides} />
+    </LoadGate>
+  )
 }

@@ -1,3 +1,4 @@
+import { LoadGate } from '@/components/LoadGate'
 import { useAuth } from '@/data/useAuth'
 import { useGoals } from '@/data/useGoals'
 import { applyMonthReviewDecisions, restoreDeletedGoal } from '@/data/monthReviewWrites'
@@ -8,22 +9,26 @@ import { currentMonth, previousMonth } from '@/lib/chunks'
 export default function MonthReview() {
   const { user } = useAuth()
   const currentMonthValue = currentMonth()
-  const { data: overdueGoals } = useOverdueGoals(currentMonthValue)
-  const reviewMonth = earliestMonth(overdueGoals ?? []) ?? previousMonth(currentMonthValue)
+  const overdueGoals = useOverdueGoals(currentMonthValue)
+  const reviewMonth = earliestMonth(overdueGoals.data ?? []) ?? previousMonth(currentMonthValue)
 
-  const { data: goals, isLoading } = useGoals(reviewMonth)
+  const goals = useGoals(reviewMonth)
 
   if (!user) {
     return <div className="min-h-[50vh]" />
   }
 
   return (
-    <MonthReviewContent
-      reviewMonth={reviewMonth}
-      goals={goals ?? []}
-      isLoading={isLoading}
-      onApply={(choices) => applyMonthReviewDecisions({ uid: user.uid, month: reviewMonth, choices })}
-      onRestore={(snapshot) => restoreDeletedGoal(user.uid, snapshot)}
-    />
+    // Stays mounted while loading: applying choices re-reads both queries, and
+    // the "done" state it shows afterwards lives inside it.
+    <LoadGate queries={[overdueGoals, goals]} showWhileLoading>
+      <MonthReviewContent
+        reviewMonth={reviewMonth}
+        goals={goals.data ?? []}
+        isLoading={[overdueGoals, goals].some((query) => query.isLoading && query.data === undefined)}
+        onApply={(choices) => applyMonthReviewDecisions({ uid: user.uid, month: reviewMonth, choices })}
+        onRestore={(snapshot) => restoreDeletedGoal(user.uid, snapshot)}
+      />
+    </LoadGate>
   )
 }

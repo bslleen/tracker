@@ -7,14 +7,25 @@
 type Listener = () => void
 
 const store = new Map<string, unknown>()
+/** Values invalidated but not yet re-read: still shown while the re-read runs, or if it fails. */
+const lastKnown = new Map<string, unknown>()
 const listeners = new Map<string, Set<Listener>>()
+
+export function hasCached(key: string): boolean {
+  return store.has(key)
+}
 
 export function getCached<T>(key: string): T | undefined {
   return store.get(key) as T | undefined
 }
 
+export function getLastKnown<T>(key: string): T | undefined {
+  return (store.has(key) ? store.get(key) : lastKnown.get(key)) as T | undefined
+}
+
 export function setCached<T>(key: string, data: T): void {
   store.set(key, data)
+  lastKnown.delete(key)
 }
 
 /** A mounted hook calls this for its own key to be notified when invalidated. */
@@ -33,18 +44,23 @@ export function subscribe(key: string, listener: Listener): () => void {
   }
 }
 
-/** Clears every cache key equal to, or prefixed by, `keyOrPrefix` and notifies its subscribers. */
+/** Marks every cache key equal to, or prefixed by, `keyOrPrefix` as out of date and notifies its subscribers. */
 export function invalidate(keyOrPrefix: string): void {
-  for (const key of store.keys()) {
-    if (key === keyOrPrefix || key.startsWith(keyOrPrefix)) {
+  // Subscribed keys count too, not just stored ones: a hook whose first read
+  // failed has nothing stored, but should still try again after a write.
+  for (const key of new Set([...store.keys(), ...listeners.keys()])) {
+    if (!key.startsWith(keyOrPrefix)) continue
+    if (store.has(key)) {
+      lastKnown.set(key, store.get(key))
       store.delete(key)
-      for (const listener of listeners.get(key) ?? []) {
-        listener()
-      }
+    }
+    for (const listener of [...(listeners.get(key) ?? [])]) {
+      listener()
     }
   }
 }
 
 export function clearCache(): void {
   store.clear()
+  lastKnown.clear()
 }

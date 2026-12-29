@@ -1,4 +1,5 @@
 import { toast } from 'sonner'
+import { LoadGate } from '@/components/LoadGate'
 import { logSleep } from '@/data/sleepWrites'
 import { useAuth } from '@/data/useAuth'
 import { useYearSummary } from '@/data/useYearSummary'
@@ -10,7 +11,7 @@ export default function Sleep() {
   const { user } = useAuth()
   const today = useToday()
   const year = currentMonth().slice(0, 4)
-  const { data: monthDocs } = useYearSummary(year)
+  const monthDocs = useYearSummary(year)
 
   async function handleLogSleep(hours: number, quality: number) {
     if (!user) return
@@ -24,5 +25,9 @@ export default function Sleep() {
     }
   }
 
-  return <SleepContent monthDocs={monthDocs ?? []} today={today} onLogSleep={handleLogSleep} />
+  return (
+    <LoadGate queries={[monthDocs]}>
+      <SleepContent monthDocs={monthDocs.data ?? []} today={today} onLogSleep={handleLogSleep} />
+    </LoadGate>
+  )
 }

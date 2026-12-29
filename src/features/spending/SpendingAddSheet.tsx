@@ -84,7 +84,7 @@ export function SpendingAddSheet({ open, onOpenChange, existingCategories, onAdd
                 aria-pressed={category === option}
                 onClick={() => setCategory(option)}
                 className={cn(
-                  'min-h-9 rounded-full border px-3 text-[length:var(--text-small)] transition-colors',
+                  'min-h-11 rounded-full border px-3 text-[length:var(--text-small)] transition-colors',
                   category === option ? 'border-accent bg-accent/10 text-text' : 'border-hairline text-text-2 hover:text-text',
                 )}
               >

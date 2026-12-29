@@ -56,7 +56,7 @@ export function DecisionControl({
               aria-pressed={decision === segment.value}
               onClick={() => onSelect(segment.value)}
               className={cn(
-                'min-h-9 rounded-full px-3 text-[length:var(--text-small)] transition-colors',
+                'min-h-11 rounded-full px-3 text-[length:var(--text-small)] transition-colors',
                 decision === segment.value ? 'bg-accent/15 text-text' : 'text-text-2 hover:text-text',
               )}
             >
@@ -69,7 +69,7 @@ export function DecisionControl({
             aria-pressed={decision === 'delete'}
             onClick={onRequestDelete}
             className={cn(
-              'min-h-9 rounded-full px-3 text-[length:var(--text-small)] transition-colors',
+              'min-h-11 rounded-full px-3 text-[length:var(--text-small)] transition-colors',
               decision === 'delete' ? 'bg-danger/15 text-danger' : 'text-text-2 hover:text-danger',
             )}
           >
